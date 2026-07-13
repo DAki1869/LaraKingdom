@@ -1,0 +1,516 @@
+/* =====================================================================
+   DESIGN TOKENS
+   Change these variables to re-theme the whole site in one place.
+===================================================================== */
+:root {
+  --cream:      #FFF8F1;
+  --pink:       #FADDE7;
+  --pink-deep:  #F3B8CE;
+  --lavender:   #E7DBF6;
+  --blue:       #D6E8F7;
+  --ink:        #5B4A63;      /* main text color, soft plum */
+  --ink-soft:   #8A7690;
+  --rose:       #E8A0BF;      /* buttons / accents */
+  --rose-deep:  #D67CA3;      /* button hover */
+  --gold:       #E8C79A;      /* wax seal shimmer */
+  --good:       #8FDBA0;
+  --bad:        #E69AA8;
+
+  --font-script: 'Great Vibes', cursive;
+  --font-serif:  'Cormorant Garamond', serif;
+  --font-body:   'Quicksand', sans-serif;
+
+  --shadow-soft: 0 20px 45px rgba(150, 110, 140, 0.18);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: linear-gradient(135deg, var(--cream) 0%, var(--blue) 35%, var(--pink) 70%, var(--lavender) 100%);
+  background-size: 300% 300%;
+  animation: gradientShift 18s ease infinite;
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* =====================================================================
+   GLASS CARD — the reusable "frosted glass" panel used on every screen
+===================================================================== */
+.glass-card {
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 32px;
+  box-shadow: var(--shadow-soft);
+  padding: 2.5rem 2rem;
+  width: min(92vw, 460px);
+  text-align: center;
+}
+
+/* =====================================================================
+   SCREEN MANAGEMENT
+   Every "screen" (welcome / quiz / celebration / letter) stacks on
+   top of each other; JS toggles the .is-active class to move between
+   them, and CSS handles the fade + slight rise transition.
+===================================================================== */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 2rem 1rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(24px) scale(0.98);
+  transition: opacity 0.6s ease, transform 0.6s ease, visibility 0s linear 0.6s;
+  overflow-y: auto;
+  z-index: 1;
+}
+
+.screen.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.6s ease, transform 0.6s ease, visibility 0s linear 0s;
+}
+
+/* =====================================================================
+   FLOATING HEARTS — ambient background decoration (script.js spawns these)
+===================================================================== */
+.floating-hearts {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.heart-particle {
+  position: absolute;
+  bottom: -10vh;
+  opacity: 0.75;
+  will-change: transform, opacity;
+  animation-name: floatUp;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes floatUp {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.8; }
+  90%  { opacity: 0.6; }
+  100% { transform: translateY(-115vh) rotate(25deg); opacity: 0; }
+}
+
+/* =====================================================================
+   MUSIC TOGGLE
+===================================================================== */
+.music-btn {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(12px);
+  font-size: 1.3rem;
+  cursor: pointer;
+  z-index: 100;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.25s ease;
+}
+.music-btn:hover { transform: scale(1.1) rotate(-8deg); }
+.music-btn:active { transform: scale(0.95); }
+.music-btn.is-playing #musicIcon { animation: spin 3s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* =====================================================================
+   BUTTONS
+===================================================================== */
+.btn {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  border: none;
+  border-radius: 999px;
+  padding: 0.9rem 2.1rem;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+  box-shadow: 0 10px 24px rgba(214, 124, 163, 0.4);
+  transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), box-shadow 0.25s ease, filter 0.25s ease;
+}
+.btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 30px rgba(214, 124, 163, 0.5); }
+.btn:active { transform: translateY(0) scale(0.98); }
+
+.btn-start { margin-top: 0.5rem; }
+
+.btn.is-hidden { display: none; }
+
+/* =====================================================================
+   WELCOME SCREEN
+===================================================================== */
+.eyebrow {
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  color: var(--ink-soft);
+  margin: 0 0 0.5rem;
+}
+
+.title {
+  font-family: var(--font-script);
+  font-size: clamp(2.4rem, 9vw, 3.4rem);
+  line-height: 1.15;
+  margin: 0 0 0.75rem;
+  color: var(--rose-deep);
+}
+
+.pulse-heart {
+  display: inline-block;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+
+.subtitle {
+  font-size: 1rem;
+  color: var(--ink-soft);
+  margin: 0 0 1rem;
+}
+
+/* =====================================================================
+   ENVELOPE (teaser + final letter)
+   Built from a body rectangle + a triangular "flap" made with CSS
+   borders, which rotates open along its top edge.
+===================================================================== */
+.envelope-stage {
+  position: relative;
+  width: 280px;
+  max-width: 82vw;
+  height: 190px;
+  margin: 0.5rem auto 1rem;
+}
+
+.envelope-stage--final { height: 210px; width: 300px; margin-bottom: 2rem; }
+
+.envelope { position: relative; width: 100%; height: 100%; }
+
+.envelope-shadow {
+  position: absolute;
+  bottom: -10px;
+  left: 10%;
+  width: 80%;
+  height: 18px;
+  background: radial-gradient(ellipse at center, rgba(91,74,99,0.28), transparent 70%);
+  filter: blur(3px);
+}
+
+.envelope-body {
+  position: absolute;
+  inset: 0;
+  top: 32%;
+  background: linear-gradient(160deg, var(--pink) 0%, var(--lavender) 100%);
+  border-radius: 8px;
+  box-shadow: 0 14px 28px rgba(150, 110, 140, 0.28);
+  z-index: 2;
+}
+
+/* the triangular flap, built from a zero-height element with big borders */
+.envelope-flap {
+  position: absolute;
+  top: 32%;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-left: 130px solid transparent;
+  border-right: 130px solid transparent;
+  border-top: 82px solid var(--pink-deep);
+  transform-origin: top center;
+  transition: transform 0.9s cubic-bezier(.7,-0.35,.3,1.4);
+  z-index: 4;
+  filter: drop-shadow(0 6px 10px rgba(150,110,140,0.3));
+}
+.envelope-stage--final .envelope-flap {
+  border-left-width: 150px;
+  border-right-width: 150px;
+  border-top-width: 95px;
+}
+
+.wax-seal {
+  position: absolute;
+  top: calc(32% + 54px);
+  left: 50%;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 32% 30%, #f4c9db, var(--rose-deep));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1.1rem;
+  box-shadow: 0 6px 14px rgba(150,110,140,0.4);
+  z-index: 5;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.envelope-note {
+  position: absolute;
+  left: 5%;
+  width: 90%;
+  top: 4%;
+  background: var(--cream);
+  border-radius: 10px;
+  padding: 1rem 1.1rem 0.75rem;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.14);
+  opacity: 0;
+  z-index: 1;
+  max-height: 70vh;
+  overflow-y: auto;
+  transition: transform 0.7s ease 0.15s, opacity 0.5s ease 0.15s, z-index 0s;
+}
+
+.note-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.5;
+  margin: 0 0 0.85rem;
+  white-space: pre-line;
+}
+
+/* open state, toggled via JS by adding .is-open to .envelope */
+.envelope.is-open .envelope-flap { transform: rotateX(180deg); }
+.envelope.is-open .wax-seal { opacity: 0; transform: translate(-50%, -50%) scale(0.4); pointer-events: none; }
+.envelope.is-open .envelope-note { opacity: 1; transform: translateY(-62%); z-index: 6; }
+
+/* =====================================================================
+   QUIZ SCREEN
+===================================================================== */
+.quiz-card { text-align: left; }
+
+.quiz-top { margin-bottom: 1.25rem; }
+
+.progress-label {
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rose-deep);
+  margin: 0 0 0.5rem;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.6);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 25%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--rose), var(--rose-deep));
+  transition: width 0.5s ease;
+}
+
+.question-text {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0 0 1.25rem;
+  color: var(--ink);
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  position: relative;
+}
+
+/* question 4's container gets its height set dynamically in JS,
+   since both its buttons become position: absolute */
+.answers.dodge-mode {
+  display: block;
+}
+
+.answer-btn {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+  background: rgba(255,255,255,0.6);
+  border: 1.5px solid rgba(255,255,255,0.8);
+  border-radius: 18px;
+  padding: 0.9rem 1.1rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease, border-color 0.3s ease;
+}
+
+.answer-btn:hover:not(.dodger) {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(150,110,140,0.2);
+  background: rgba(255,255,255,0.85);
+}
+
+.answer-btn.correct {
+  background: linear-gradient(135deg, #cdf3d6, #eafbee);
+  border-color: var(--good);
+}
+
+.answer-btn.wrong {
+  background: linear-gradient(135deg, #fad3da, #ffe6ea);
+  border-color: var(--bad);
+  animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* the "dodging" answer option for question 4 — becomes absolutely
+   positioned so JS can move it around inside .answers */
+.answer-btn.dodger {
+  position: absolute;
+  transition: top 0.3s ease, left 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  z-index: 3;
+}
+
+/* =====================================================================
+   POPUP TOAST (wrong / correct feedback)
+===================================================================== */
+.popup {
+  position: fixed;
+  top: 16%;
+  left: 50%;
+  transform: translate(-50%, -20px);
+  background: var(--cream);
+  padding: 1rem 1.6rem;
+  border-radius: 20px;
+  box-shadow: var(--shadow-soft);
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-align: center;
+  max-width: 80vw;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.45s cubic-bezier(.34,1.56,.64,1), opacity 0.3s ease;
+  z-index: 200;
+}
+.popup.show { opacity: 1; transform: translate(-50%, 0); }
+.popup.wrong { background: linear-gradient(135deg, #ffe1e6, #ffd0da); color: #9c3b52; }
+.popup.correct { background: linear-gradient(135deg, #ffe9f2, #ecdcfb); color: #8a4a8f; }
+
+/* =====================================================================
+   CELEBRATION SCREEN
+===================================================================== */
+#celebrationScreen { overflow: hidden; }
+
+#confettiCanvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.celebration-card { position: relative; z-index: 1; }
+.celebration-title {
+  font-family: var(--font-script);
+  font-size: 2.6rem;
+  color: var(--rose-deep);
+  margin: 0 0 0.5rem;
+}
+.celebration-subtitle {
+  color: var(--ink-soft);
+  margin: 0 0 1.5rem;
+}
+
+/* =====================================================================
+   LETTER SCREEN
+===================================================================== */
+.letter-card {
+  max-width: 520px;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.letter-card.is-hidden {
+  opacity: 0;
+  transform: translateY(16px) scale(0.97);
+  pointer-events: none;
+  position: absolute;
+}
+
+.letter-heading {
+  font-family: var(--font-script);
+  font-size: 1.8rem;
+  color: var(--rose-deep);
+  margin: 0 0 0.75rem;
+}
+
+.letter-text {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.75;
+  text-align: left;
+  white-space: pre-line;
+  min-height: 8em;
+}
+
+.letter-signature {
+  font-family: var(--font-script);
+  font-size: 1.5rem;
+  color: var(--rose-deep);
+  margin-top: 1rem;
+}
+
+/* =====================================================================
+   RESPONSIVE TWEAKS
+===================================================================== */
+@media (max-width: 420px) {
+  .glass-card { padding: 2rem 1.4rem; }
+  .title { font-size: clamp(2rem, 10vw, 2.6rem); }
+  .question-text { font-size: 1.25rem; }
+}
+
+/* =====================================================================
+   REDUCED MOTION
+===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

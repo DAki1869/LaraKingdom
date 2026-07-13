@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Challenge For You ❤️</title>
+
+  <!-- Google Fonts: a romantic script for the "signature" moments,
+       an elegant serif for the love letter, and a soft rounded sans for UI text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- =========================================================
+       AMBIENT FLOATING HEARTS
+       A handful of soft hearts drift up from the bottom of the
+       screen forever. Purely decorative, generated in script.js.
+  ========================================================== -->
+  <div class="floating-hearts" id="floatingHearts" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       BACKGROUND MUSIC
+       EDIT HERE (#4): drop an mp3 file named "music.mp3" in this
+       same folder (next to index.html) and it will just work.
+       Nothing plays until the user taps the note button, so
+       there are no autoplay/browser-blocking issues.
+  ========================================================== -->
+  <audio id="bgMusic" loop preload="none">
+    <source src="music.mp3" type="audio/mpeg" />
+  </audio>
+  <button id="musicToggle" class="music-btn" aria-label="Play or pause music" title="Play music">
+    <span id="musicIcon">🎵</span>
+  </button>
+
+  <!-- =========================================================
+       SCREEN 1 — WELCOME
+  ========================================================== -->
+  <section id="welcomeScreen" class="screen is-active">
+    <div class="glass-card welcome-card">
+      <p class="eyebrow">for my favorite person</p>
+      <h1 class="title">A Little Challenge<br />For You <span class="pulse-heart">❤️</span></h1>
+      <p class="subtitle">Answer these questions correctly to unlock something special.</p>
+
+      <!-- The little teaser envelope. Tapping Start opens it. -->
+      <div class="envelope-stage">
+        <div id="teaserEnvelope" class="envelope">
+          <div class="envelope-shadow"></div>
+          <div class="envelope-note" id="teaserNote">
+            <p class="note-text" id="teaserNoteText"></p>
+            <button id="continueToQuizBtn" class="btn btn-primary is-hidden">I'm ready 💕</button>
+          </div>
+          <div class="envelope-body"></div>
+          <div class="envelope-flap"></div>
+          <div class="wax-seal">❤</div>
+        </div>
+      </div>
+
+      <button id="startBtn" class="btn btn-start">Start ✨</button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 2 — QUIZ
+  ========================================================== -->
+  <section id="quizScreen" class="screen">
+    <div class="glass-card quiz-card">
+      <div class="quiz-top">
+        <p class="progress-label" id="progressText">Question 1 of 4</p>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <h2 class="question-text" id="questionText"></h2>
+
+      <div class="answers" id="answersContainer"></div>
+    </div>
+  </section>
+
+  <!-- Popup toast for right/wrong feedback, lives above every screen -->
+  <div class="popup" id="popupMessage"></div>
+
+  <!-- =========================================================
+       SCREEN 3 — CELEBRATION
+  ========================================================== -->
+  <section id="celebrationScreen" class="screen">
+    <canvas id="confettiCanvas"></canvas>
+    <div class="glass-card celebration-card">
+      <h2 class="celebration-title">You did it! 🎉</h2>
+      <p class="celebration-subtitle">Something special has been waiting for you...</p>
+      <button id="toLetterBtn" class="btn btn-primary">Open it 💌</button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 4 — THE LOVE LETTER
+  ========================================================== -->
+  <section id="letterScreen" class="screen">
+    <div class="envelope-stage envelope-stage--final">
+      <div id="finalEnvelope" class="envelope envelope--final">
+        <div class="envelope-shadow"></div>
+        <div class="envelope-body"></div>
+        <div class="envelope-flap"></div>
+        <div class="wax-seal">❤</div>
+      </div>
+    </div>
+
+    <div class="glass-card letter-card is-hidden" id="letterCard">
+      <p class="letter-heading">To my Lara,</p>
+      <p class="letter-text" id="letterText"></p>
+      <p class="letter-signature">— always yours</p>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
